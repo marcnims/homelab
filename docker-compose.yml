@@ -57,9 +57,11 @@ services:
       - homelab
 
   marcnims:
-    build: ./marcnims
+    image: nginx:alpine
     container_name: marcnims
     restart: unless-stopped
+    volumes:
+      - ./marcnims:/usr/share/nginx/html:ro
     networks:
       - homelab
 
