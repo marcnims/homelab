@@ -1,0 +1,72 @@
+networks:
+  homelab:
+    driver: bridge
+
+services:
+
+  portainer:
+    image: portainer/portainer-ce:latest
+    container_name: portainer
+    restart: unless-stopped
+    ports:
+      - "9000:9000"
+      - "9443:9443"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /mnt/data/docker/portainer:/data
+    networks:
+      - homelab
+
+  npm:
+    image: jc21/nginx-proxy-manager:latest
+    container_name: npm
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "81:81"
+    volumes:
+      - /mnt/data/docker/npm/data:/data
+      - /mnt/data/docker/npm/letsencrypt:/etc/letsencrypt
+    networks:
+      - homelab
+
+  jellyfin:
+    image: jellyfin/jellyfin:latest
+    container_name: jellyfin
+    restart: unless-stopped
+    ports:
+      - "8096:8096"
+    volumes:
+      - /mnt/data/docker/jellyfin:/config
+      - /mnt/media/library:/media
+    networks:
+      - homelab
+    devices:
+      - /dev/dri:/dev/dri
+
+  uptime-kuma:
+    image: louislam/uptime-kuma:1.23.15
+    container_name: uptime-kuma
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    volumes:
+      - /mnt/data/docker/uptime-kuma:/app/data
+    networks:
+      - homelab
+
+  marcnims:
+    build: ./marcnims
+    container_name: marcnims
+    restart: unless-stopped
+    networks:
+      - homelab
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: cloudflared
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run --token YOUR_TUNNEL_TOKEN_HERE
+    networks:
+      - homelab
